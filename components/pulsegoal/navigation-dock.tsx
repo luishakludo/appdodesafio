@@ -1,0 +1,45 @@
+import { DOCK_ITEMS } from '@/lib/pulsegoal/navigation'
+import { usePulseGoal } from '@/lib/pulsegoal/store'
+import type { ViewName } from '@/lib/pulsegoal/types'
+
+interface NavigationDockProps {
+  activeView: ViewName
+}
+
+export function NavigationDock({ activeView }: NavigationDockProps) {
+  const { setActiveView } = usePulseGoal()
+
+  return (
+    <nav
+      aria-label="Navegação inferior"
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-gutter-md"
+    >
+      <div className="surface-dock-tactile pointer-events-auto grid w-full max-w-md grid-cols-4 gap-2 rounded-xl border border-outline-variant p-2">
+        {DOCK_ITEMS.map((item) => {
+          const isActive = item.view === activeView
+          return (
+            <button
+              key={item.view}
+              type="button"
+              aria-label={item.label}
+              title={item.label}
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => setActiveView(item.view)}
+              className={`flex h-12 items-center justify-center rounded-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                isActive ? 'nav-pill-active text-primary' : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <span
+                className="material-symbols-outlined text-headline-lg"
+                style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}
+                aria-hidden="true"
+              >
+                {item.icon}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}

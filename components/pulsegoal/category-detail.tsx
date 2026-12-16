@@ -1,0 +1,144 @@
+import { useState } from 'react'
+import { CategoryForm } from '@/components/pulsegoal/category-form'
+import { ProgressBar } from '@/components/pulsegoal/progress-bar'
+import { TaskForm } from '@/components/pulsegoal/task-form'
+import { TaskRow } from '@/components/pulsegoal/task-row'
+import { usePulseGoal, useUi } from '@/lib/pulsegoal/store'
+import { getCategoryStats, type TaskCategory } from '@/lib/pulsegoal/types'
+
+interface CategoryDetailProps {
+  category: TaskCategory
+}
+
+const ICON_BUTTON_CLASS =
+  'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-surface-container-high text-on-surface transition-colors duration-state-change ease-state-change hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+
+export function CategoryDetail({ category }: CategoryDetailProps) {
+  const { state, toggleTask, updateTask, deleteTask, updateCategory, deleteCategory, setCategoryArchived } =
+    usePulseGoal()
+  const { openCategory } = useUi()
+  const [isEditing, setIsEditing] = useState(false)
+
+  const tasks = state.tasks.filter((task) => task.categoryId === category.id)
+  const stats = getCategoryStats(state.tasks, category.id)
+  const canDelete = state.categories.length > 1
+  const canArchive = state.categories.filter((item) => !item.archived).length > 1
+
+  const handleDeleteCategory = () => {
+    deleteCategory(category.id)
+    openCategory(null)
+  }
+
+  const handleArchiveCategory = () => {
+    setCategoryArchived(category.id, true)
+    openCategory(null)
+  }
+
+  return (
+    <section aria-labelledby="category-title" className="flex flex-col gap-gutter-lg">
+      <header className="flex items-center gap-gutter-sm">
+        <button
+          type="button"
+          onClick={() => openCategory(null)}
+          aria-label="Voltar para categorias"
+          className={ICON_BUTTON_CLASS}
+        >
+          <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
+            arrow_back
+          </span>
+        </button>
+
+        <div className="flex min-w-0 flex-1 items-center gap-gutter-sm">
+          <span className="surface-icon-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-primary-container">
+            <span className="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">
+              {category.icon}
+            </span>
+          </span>
+          <div className="min-w-0">
+            <h1 id="category-title" className="truncate font-headline text-headline-lg text-on-surface">
+              {category.name}
+            </h1>
+            <p className="font-body text-body-sm tabular-nums text-on-surface-variant">
+              {stats.done} de {stats.total} concluídas · +{stats.points} pts ganhos
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsEditing((open) => !open)}
+          aria-label="Editar categoria"
+          aria-expanded={isEditing}
+          className={ICON_BUTTON_CLASS}
+        >
+          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+            edit
+          </span>
+        </button>
+
+        {canArchive && (
+          <button
+            type="button"
+            onClick={handleArchiveCategory}
+            aria-label="Arquivar categoria"
+            title="Arquivar categoria"
+            className={ICON_BUTTON_CLASS}
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              archive
+            </span>
+          </button>
+        )}
+
+        {canDelete && (
+          <button
+            type="button"
+            onClick={handleDeleteCategory}
+            aria-label="Excluir categoria"
+            title="As tarefas desta categoria serão movidas para outra categoria"
+            className={`${ICON_BUTTON_CLASS} hover:text-error`}
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              delete
+            </span>
+          </button>
+        )}
+      </header>
+
+      <ProgressBar value={stats.percent} label={`Progresso de ${category.name}`} className="h-2" />
+
+      {isEditing && (
+        <CategoryForm
+          initial={category}
+          submitLabel="Salvar categoria"
+          onSubmit={(values) => {
+            updateCategory(category.id, values)
+            setIsEditing(false)
+          }}
+          onCancel={() => setIsEditing(false)}
+        />
+      )}
+
+      <TaskForm categoryId={category.id} />
+
+      {tasks.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-outline-variant p-gutter-lg text-center font-body text-body-md text-on-surface-variant">
+          Nenhuma tarefa nesta categoria ainda.
+        </p>
+      ) : (
+        <ul className="surface-tactile flex flex-col divide-y divide-outline-variant rounded-xl border border-outline-variant px-gutter-md">
+          {tasks.map((task) => (
+            <TaskRow
+              key={task.id}
+              task={task}
+              categories={state.categories}
+              onToggle={toggleTask}
+              onUpdate={updateTask}
+              onDelete={deleteTask}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
