@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Sora, Ubuntu } from 'next/font/google'
+import { PwaRegister } from '@/components/pulsegoal/pwa-register'
 import './globals.css'
 
 const sora = Sora({
@@ -21,28 +22,26 @@ export const metadata: Metadata = {
   title: 'PulseGoal — Produtividade e Objetivos',
   description: 'Acompanhe suas metas, tarefas e pontos em um painel de produtividade.',
   generator: 'v0.app',
+  applicationName: 'PulseGoal',
+  appleWebApp: {
+    capable: true,
+    title: 'PulseGoal',
+    statusBarStyle: 'black-translucent',
+  },
   icons: {
     icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
+      { url: '/icon-light-32x32.png', sizes: '32x32', type: 'image/png', media: '(prefers-color-scheme: light)' },
+      { url: '/icon-dark-32x32.png', sizes: '32x32', type: 'image/png', media: '(prefers-color-scheme: dark)' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
     ],
-    apple: '/apple-icon.png',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 }
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
   themeColor: '#0A0A0C',
+  viewportFit: 'cover',
 }
 
 export default function RootLayout({
@@ -60,6 +59,7 @@ export default function RootLayout({
       </head>
       <body className="font-body text-on-surface antialiased selection:bg-primary selection:text-on-primary">
         {children}
+        <PwaRegister />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

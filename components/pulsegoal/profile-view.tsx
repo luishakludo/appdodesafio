@@ -1,3 +1,4 @@
+import { InstallAppCard } from '@/components/pulsegoal/install-app-card'
 import { usePulseGoal } from '@/lib/pulsegoal/store'
 import { calcTotalPoints, getRank } from '@/lib/pulsegoal/types'
 
@@ -40,6 +41,8 @@ export function ProfileView() {
           </div>
         </div>
       </article>
+
+      <InstallAppCard />
     </section>
   )
 }

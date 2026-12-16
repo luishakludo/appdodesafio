@@ -30,9 +30,8 @@ export function NavigationDrawer({ activeView }: NavigationDrawerProps) {
         <div className="flex flex-col gap-gutter-lg">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">
-                my_location
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icon.svg" alt="" width={28} height={28} className="h-7 w-7 rounded-sm" />
               <span className="font-title text-title-md text-on-surface">PulseGoal</span>
             </div>
             <button

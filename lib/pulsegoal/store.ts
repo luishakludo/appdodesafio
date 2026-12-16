@@ -116,6 +116,9 @@ function isPulseGoalState(value: unknown): value is PulseGoalState {
   )
 }
 
+let currentView: ViewName = START_VIEW
+let hasLoadedOnce = false
+
 async function loadPulseGoalState(): Promise<PulseGoalState> {
   const { data, error } = await supabase
     .from(STATE_TABLE)
@@ -126,14 +129,17 @@ async function loadPulseGoalState(): Promise<PulseGoalState> {
   if (error) throw error
   if (!data) return createEmptyState()
   if (!isPulseGoalState(data.state)) throw new Error('Os dados do painel possuem um formato inválido.')
-  // Ao abrir o app, sempre começa na aba de tarefas.
-  return { ...data.state, activeView: START_VIEW }
+  // Ao abrir o app, sempre começa na aba de tarefas; recargas posteriores mantêm a aba atual.
+  const activeView = hasLoadedOnce ? currentView : START_VIEW
+  hasLoadedOnce = true
+  return { ...data.state, activeView }
 }
 
 export function usePulseGoal() {
   const { saveError, setSaveError } = usePulseGoalContext()
   const { data, error, isLoading, mutate } = useSWR<PulseGoalState>(STATE_KEY, loadPulseGoalState, {
     revalidateOnFocus: false,
+    revalidateIfStale: false,
   })
   const state = data ?? createEmptyState()
 
@@ -164,7 +170,11 @@ export function usePulseGoal() {
     clearSaveError: () => setSaveError(null),
     setActiveView: (activeView: ViewName) => {
       if (isViewDisabled(activeView)) return Promise.resolve(false)
-      return update((current) => ({ ...current, activeView }))
+      // A aba ativa é só estado de interface: não precisa esperar nem gravar no banco.
+      currentView = activeView
+      return mutate((current) => ({ ...(current ?? createEmptyState()), activeView }), {
+        revalidate: false,
+      }).then(() => true)
     },
     toggleTask: (taskId: string) =>
       update((current) => {
