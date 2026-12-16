@@ -10,14 +10,14 @@ import { NavigationDrawer } from '@/components/pulsegoal/navigation-drawer'
 import { ProfileView } from '@/components/pulsegoal/profile-view'
 import { StatsView } from '@/components/pulsegoal/stats-view'
 import { TasksView } from '@/components/pulsegoal/tasks-view'
-import { SupabaseAuthGate } from '@/components/pulsegoal/supabase-auth-gate'
 import { usePulseGoal } from '@/lib/pulsegoal/store'
+import { PulseGoalProvider } from '@/lib/pulsegoal/user-context'
 
 export function PulseGoalApp() {
   return (
-    <SupabaseAuthGate>
+    <PulseGoalProvider>
       <PulseGoalWorkspace />
-    </SupabaseAuthGate>
+    </PulseGoalProvider>
   )
 }
 

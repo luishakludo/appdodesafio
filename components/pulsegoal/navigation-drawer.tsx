@@ -1,4 +1,4 @@
-import { DRAWER_ITEMS } from '@/lib/pulsegoal/navigation'
+import { DRAWER_ITEMS, isViewDisabled } from '@/lib/pulsegoal/navigation'
 import { usePulseGoal, useUi } from '@/lib/pulsegoal/store'
 import { calcTotalPoints, type ViewName } from '@/lib/pulsegoal/types'
 import { useEscapeKey } from '@/lib/pulsegoal/use-escape-key'
@@ -51,14 +51,18 @@ export function NavigationDrawer({ activeView }: NavigationDrawerProps) {
             <ul className="flex flex-col gap-1">
               {DRAWER_ITEMS.map((item) => {
                 const isActive = item.view === activeView
+                const disabled = isViewDisabled(item.view)
                 return (
                   <li key={item.view}>
                     <button
                       type="button"
+                      disabled={disabled}
                       onClick={() => navigateTo(item.view)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`flex w-full items-center gap-3 rounded-md px-4 py-3 transition-colors hover:bg-surface-container-high ${
-                        isActive ? 'text-primary' : 'text-on-surface'
+                      className={`flex w-full items-center gap-3 rounded-md px-4 py-3 transition-colors ${
+                        disabled
+                          ? 'cursor-not-allowed text-on-surface-variant opacity-30'
+                          : `hover:bg-surface-container-high ${isActive ? 'text-primary' : 'text-on-surface'}`
                       }`}
                     >
                       <span className="material-symbols-outlined text-title-md text-primary" aria-hidden="true">

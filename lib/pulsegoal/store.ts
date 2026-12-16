@@ -2,7 +2,8 @@
 
 import useSWR from 'swr'
 import { supabase } from '@/lib/supabase/client'
-import { usePulseGoalUser } from './user-context'
+import { START_VIEW, isViewDisabled } from './navigation'
+import { usePulseGoalContext } from './user-context'
 import {
   CHALLENGE_TARGET,
   clampPercent,
@@ -17,6 +18,8 @@ import {
 } from './types'
 
 const STATE_KEY = 'pulsegoal:state'
+const STATE_TABLE = 'pulsegoal_shared_state'
+const STATE_ROW_ID = 'main'
 const UI_KEY = 'pulsegoal:ui'
 const VIEW_NAMES: ViewName[] = ['inicio', 'tarefas', 'desafios', 'estatisticas', 'perfil', 'objetivos']
 const MUSIC_KEYS: MusicKey[] = ['foco', 'lofi', 'energia', 'custom']
@@ -113,25 +116,23 @@ function isPulseGoalState(value: unknown): value is PulseGoalState {
   )
 }
 
-async function loadPulseGoalState(userId: string): Promise<PulseGoalState> {
+async function loadPulseGoalState(): Promise<PulseGoalState> {
   const { data, error } = await supabase
-    .from('pulsegoal_state')
+    .from(STATE_TABLE)
     .select('state')
-    .eq('user_id', userId)
+    .eq('id', STATE_ROW_ID)
     .maybeSingle()
 
   if (error) throw error
   if (!data) return createEmptyState()
   if (!isPulseGoalState(data.state)) throw new Error('Os dados do painel possuem um formato inválido.')
-  return data.state.activeView === 'estatisticas'
-    ? { ...data.state, activeView: 'inicio' }
-    : data.state
+  // Ao abrir o app, sempre começa na aba de tarefas.
+  return { ...data.state, activeView: START_VIEW }
 }
 
 export function usePulseGoal() {
-  const { userId, saveError, setSaveError } = usePulseGoalUser()
-  const key = `${STATE_KEY}:${userId}`
-  const { data, error, isLoading, mutate } = useSWR<PulseGoalState>(key, () => loadPulseGoalState(userId), {
+  const { saveError, setSaveError } = usePulseGoalContext()
+  const { data, error, isLoading, mutate } = useSWR<PulseGoalState>(STATE_KEY, loadPulseGoalState, {
     revalidateOnFocus: false,
   })
   const state = data ?? createEmptyState()
@@ -140,9 +141,9 @@ export function usePulseGoal() {
     try {
       await mutate(async (current) => {
         const next = recipe(current ?? createEmptyState())
-        const { error: saveError } = await supabase.from('pulsegoal_state').upsert(
-          { user_id: userId, state: next },
-          { onConflict: 'user_id' },
+        const { error: saveError } = await supabase.from(STATE_TABLE).upsert(
+          { id: STATE_ROW_ID, state: next, updated_at: new Date().toISOString() },
+          { onConflict: 'id' },
         )
         if (saveError) throw saveError
         return next
@@ -161,7 +162,10 @@ export function usePulseGoal() {
     error,
     saveError,
     clearSaveError: () => setSaveError(null),
-    setActiveView: (activeView: ViewName) => update((current) => ({ ...current, activeView })),
+    setActiveView: (activeView: ViewName) => {
+      if (isViewDisabled(activeView)) return Promise.resolve(false)
+      return update((current) => ({ ...current, activeView }))
+    },
     toggleTask: (taskId: string) =>
       update((current) => {
         const tasks = current.tasks.map((task) => (task.id === taskId ? { ...task, done: !task.done } : task))

@@ -1,4 +1,4 @@
-import { DOCK_ITEMS } from '@/lib/pulsegoal/navigation'
+import { DOCK_ITEMS, isViewDisabled } from '@/lib/pulsegoal/navigation'
 import { usePulseGoal } from '@/lib/pulsegoal/store'
 import type { ViewName } from '@/lib/pulsegoal/types'
 
@@ -17,16 +17,22 @@ export function NavigationDock({ activeView }: NavigationDockProps) {
       <div className="surface-dock-tactile pointer-events-auto grid w-full max-w-md grid-cols-4 gap-2 rounded-xl border border-outline-variant p-2">
         {DOCK_ITEMS.map((item) => {
           const isActive = item.view === activeView
+          const disabled = isViewDisabled(item.view)
           return (
             <button
               key={item.view}
               type="button"
-              aria-label={item.label}
-              title={item.label}
+              aria-label={disabled ? `${item.label} (indisponível)` : item.label}
+              title={disabled ? `${item.label} (indisponível)` : item.label}
               aria-current={isActive ? 'page' : undefined}
+              disabled={disabled}
               onClick={() => setActiveView(item.view)}
               className={`flex h-12 items-center justify-center rounded-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                isActive ? 'nav-pill-active text-primary' : 'text-on-surface-variant hover:text-on-surface'
+                disabled
+                  ? 'cursor-not-allowed text-on-surface-variant opacity-30'
+                  : isActive
+                    ? 'nav-pill-active text-primary'
+                    : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
               <span
