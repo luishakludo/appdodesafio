@@ -2,32 +2,22 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 
-interface PulseGoalUserContextValue {
-  userId: string
+interface PulseGoalContextValue {
   saveError: string | null
   setSaveError: (message: string | null) => void
 }
 
-const PulseGoalUserContext = createContext<PulseGoalUserContextValue | null>(null)
+const PulseGoalContext = createContext<PulseGoalContextValue | null>(null)
 
-export function PulseGoalUserProvider({
-  userId,
-  children,
-}: {
-  userId: string
-  children: ReactNode
-}) {
+export function PulseGoalProvider({ children }: { children: ReactNode }) {
   const [saveError, setSaveError] = useState<string | null>(null)
-  const value = useMemo(
-    () => ({ userId, saveError, setSaveError }),
-    [userId, saveError],
-  )
+  const value = useMemo(() => ({ saveError, setSaveError }), [saveError])
 
-  return <PulseGoalUserContext.Provider value={value}>{children}</PulseGoalUserContext.Provider>
+  return <PulseGoalContext.Provider value={value}>{children}</PulseGoalContext.Provider>
 }
 
-export function usePulseGoalUser() {
-  const context = useContext(PulseGoalUserContext)
-  if (!context) throw new Error('PulseGoalUserProvider está ausente.')
+export function usePulseGoalContext() {
+  const context = useContext(PulseGoalContext)
+  if (!context) throw new Error('PulseGoalProvider está ausente.')
   return context
 }

@@ -1,7 +1,6 @@
 import { type ChangeEvent, type FormEvent, useEffect, useState } from 'react'
 import { ModalShell } from '@/components/pulsegoal/modal-shell'
 import { usePulseGoal, useUi } from '@/lib/pulsegoal/store'
-import { usePulseGoalUser } from '@/lib/pulsegoal/user-context'
 import { uploadPulseGoalMedia } from '@/lib/supabase/media'
 import { usePulseGoalMediaUrl } from '@/lib/supabase/use-media-url'
 import { DEFAULT_GOAL_IMAGE, MUSIC_OPTIONS, type MusicKey } from '@/lib/pulsegoal/types'
@@ -33,7 +32,6 @@ interface GoalFormProps {
 
 function GoalForm({ goalId, onClose }: GoalFormProps) {
   const { state, saveGoal } = usePulseGoal()
-  const { userId } = usePulseGoalUser()
   const editingGoal = goalId ? state.goals.find((goal) => goal.id === goalId) : undefined
 
   const [name, setName] = useState(editingGoal?.name ?? '')
@@ -83,8 +81,8 @@ function GoalForm({ goalId, onClose }: GoalFormProps) {
 
     try {
       const [savedImage, savedAudio] = await Promise.all([
-        imageFile ? uploadPulseGoalMedia(imageFile, userId, 'images') : Promise.resolve(image),
-        audioFile ? uploadPulseGoalMedia(audioFile, userId, 'audio') : Promise.resolve(customAudioUrl),
+        imageFile ? uploadPulseGoalMedia(imageFile, 'images') : Promise.resolve(image),
+        audioFile ? uploadPulseGoalMedia(audioFile, 'audio') : Promise.resolve(customAudioUrl),
       ])
       const saved = await saveGoal({
         id: goalId,

@@ -16,7 +16,6 @@ const AUDIO_TYPES = new Set([
 
 export async function uploadPulseGoalMedia(
   file: File,
-  userId: string,
   kind: 'images' | 'audio',
 ): Promise<string> {
   const allowedTypes = kind === 'images' ? IMAGE_TYPES : AUDIO_TYPES
@@ -26,7 +25,7 @@ export async function uploadPulseGoalMedia(
   if (file.size > MAX_MEDIA_BYTES) throw new Error('Cada arquivo deve ter no máximo 10 MB.')
 
   const extension = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin'
-  const path = `${userId}/${kind}/${crypto.randomUUID()}.${extension}`
+  const path = `shared/${kind}/${crypto.randomUUID()}.${extension}`
   const { data, error } = await supabase.storage.from(SUPABASE_MEDIA_BUCKET).upload(path, file, {
     contentType: file.type,
     upsert: false,
