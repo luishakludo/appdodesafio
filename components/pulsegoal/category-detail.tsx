@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { DndContext, KeyboardSensor, MouseSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
+import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CategoryForm } from '@/components/pulsegoal/category-form'
 import { ProgressBar } from '@/components/pulsegoal/progress-bar'
 import { TaskForm } from '@/components/pulsegoal/task-form'
@@ -19,8 +21,18 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
   const { openCategory } = useUi()
   const [isEditing, setIsEditing] = useState(false)
 
-  const tasks = state.tasks.filter((task) => task.categoryId === category.id)
+  const categoryTasks = state.tasks.filter((task) => task.categoryId === category.id)
+  const tasks = categoryTasks.filter((task) => !task.done)
+  const completedTasks = categoryTasks.filter((task) => task.done)
   const stats = getCategoryStats(state.tasks, category.id)
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 280, tolerance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+  const handleReorder = ({ active, over }: DragEndEvent) => {
+    if (over && active.id !== over.id) reorderTask(String(active.id), String(over.id))
+  }
   const canDelete = state.categories.length > 1
   const canArchive = state.categories.filter((item) => !item.archived).length > 1
 
@@ -59,7 +71,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
               {category.name}
             </h1>
             <p className="font-body text-body-sm tabular-nums text-on-surface-variant">
-              {stats.done} de {stats.total} concluídas · +{stats.points} pts ganhos
+              {stats.done} de {stats.total} concluídas
             </p>
           </div>
         </div>
@@ -117,25 +129,51 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
 
       <TaskForm categoryId={category.id} />
 
-      {tasks.length === 0 ? (
+      {tasks.length === 0 && completedTasks.length === 0 ? (
         <p className="rounded-xl border border-dashed border-outline-variant p-gutter-lg text-center font-body text-body-md text-on-surface-variant">
           Nenhuma tarefa nesta categoria ainda.
         </p>
-      ) : (
-        <ul className="surface-tactile flex flex-col divide-y divide-outline-variant rounded-xl border border-outline-variant px-gutter-md">
-          {tasks.map((task) => (
-            <TaskRow
-              key={task.id}
-              task={task}
-              categories={state.categories}
-              onToggle={toggleTask}
-              onUpdate={updateTask}
-              onDelete={deleteTask}
-              onTogglePriority={setTaskPriority}
-              onReorder={reorderTask}
-            />
-          ))}
-        </ul>
+      ) : tasks.length > 0 ? (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleReorder}>
+          <SortableContext items={tasks.map((task) => task.id)} strategy={verticalListSortingStrategy}>
+            <ul className="surface-tactile flex flex-col divide-y divide-outline-variant rounded-xl border border-outline-variant px-gutter-md">
+              {tasks.map((task) => (
+                <TaskRow
+                  key={task.id}
+                  task={task}
+                  categories={state.categories}
+                  onToggle={toggleTask}
+                  onUpdate={updateTask}
+                  onDelete={deleteTask}
+                  onTogglePriority={setTaskPriority}
+                  onReorder={reorderTask}
+                />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
+      ) : null}
+
+      {completedTasks.length > 0 && (
+        <details className="rounded-xl border border-outline-variant bg-surface-container-low">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-label text-label-lg text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
+            <span>Concluídas ({completedTasks.length})</span>
+            <span className="material-symbols-outlined" aria-hidden="true">expand_more</span>
+          </summary>
+          <ul className="flex flex-col divide-y divide-outline-variant border-t border-outline-variant px-gutter-md">
+            {completedTasks.map((task) => (
+              <TaskRow
+                key={task.id}
+                task={task}
+                categories={state.categories}
+                onToggle={toggleTask}
+                onUpdate={updateTask}
+                onDelete={deleteTask}
+                onTogglePriority={setTaskPriority}
+              />
+            ))}
+          </ul>
+        </details>
       )}
     </section>
   )

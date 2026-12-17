@@ -6,9 +6,8 @@ const PREVIEW_LIMIT = 5
 
 export function DashboardTasksCard() {
   const { state, setActiveView, toggleTask, updateTask, deleteTask, setTaskPriority } = usePulseGoal()
-  const priorityTasks = [...state.tasks]
-    .filter((task) => task.priority)
-    .sort((a, b) => Number(a.done) - Number(b.done))
+  const priorityTasks = state.tasks
+    .filter((task) => task.priority && !task.done)
     .slice(0, PREVIEW_LIMIT)
 
   return (
@@ -24,9 +23,6 @@ export function DashboardTasksCard() {
             </span>
             Para fazer agora
           </h2>
-          <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
-            {priorityTasks.length} {priorityTasks.length === 1 ? 'prioridade' : 'prioridades'}
-          </p>
         </div>
 
         <button
@@ -56,9 +52,7 @@ export function DashboardTasksCard() {
           ))}
         </ul>
       ) : (
-        <p className="mt-gutter-sm font-body text-body-md text-on-surface-variant">
-          Nenhuma prioridade marcada ainda. Em Tarefas, toque no marcador de bandeira para escolher o que vem primeiro.
-        </p>
+        <p className="mt-gutter-sm font-body text-body-md text-on-surface-variant">Sem prioridades.</p>
       )}
     </section>
   )
