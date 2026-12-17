@@ -8,7 +8,7 @@ export interface NavItem {
 
 export const START_VIEW: ViewName = 'inicio'
 
-export const DISABLED_VIEWS: readonly ViewName[] = []
+export const DISABLED_VIEWS: readonly ViewName[] = ['desafios']
 
 export function isViewDisabled(view: ViewName): boolean {
   return DISABLED_VIEWS.includes(view)
