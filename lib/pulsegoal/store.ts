@@ -251,6 +251,23 @@ export function usePulseGoal() {
         ...current,
         tasks: current.tasks.map((task) => task.id === taskId ? { ...task, priority } : task),
       })),
+    reorderTask: (taskId: string, beforeTaskId: string) =>
+      update((current) => {
+        const movingTask = current.tasks.find((task) => task.id === taskId)
+        const targetTask = current.tasks.find((task) => task.id === beforeTaskId)
+        if (!movingTask || !targetTask || movingTask.categoryId !== targetTask.categoryId || taskId === beforeTaskId) {
+          return current
+        }
+        const categoryTasks = current.tasks.filter((task) => task.categoryId === movingTask.categoryId)
+        const reordered = categoryTasks.filter((task) => task.id !== taskId)
+        const targetIndex = reordered.findIndex((task) => task.id === beforeTaskId)
+        reordered.splice(targetIndex, 0, movingTask)
+        let index = 0
+        return {
+          ...current,
+          tasks: current.tasks.map((task) => task.categoryId === movingTask.categoryId ? reordered[index++] : task),
+        }
+      }),
     addPersonalInvestment: (draft: PersonalInvestmentDraft) =>
       update((current) => {
         const title = draft.title.trim()

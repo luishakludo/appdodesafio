@@ -14,7 +14,7 @@ const ICON_BUTTON_CLASS =
   'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-surface-container-high text-on-surface transition-colors duration-state-change ease-state-change hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export function CategoryDetail({ category }: CategoryDetailProps) {
-  const { state, toggleTask, updateTask, deleteTask, setTaskPriority, updateCategory, deleteCategory, setCategoryArchived } =
+  const { state, toggleTask, updateTask, deleteTask, setTaskPriority, reorderTask, updateCategory, deleteCategory, setCategoryArchived } =
     usePulseGoal()
   const { openCategory } = useUi()
   const [isEditing, setIsEditing] = useState(false)
@@ -36,7 +36,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
 
   return (
     <section aria-labelledby="category-title" className="flex flex-col gap-gutter-lg">
-      <header className="flex items-center gap-gutter-sm">
+      <header className="flex flex-wrap items-center gap-gutter-sm">
         <button
           type="button"
           onClick={() => openCategory(null)}
@@ -64,45 +64,41 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsEditing((open) => !open)}
-          aria-label="Editar categoria"
-          aria-expanded={isEditing}
-          className={ICON_BUTTON_CLASS}
-        >
-          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-            edit
-          </span>
-        </button>
-
-        {canArchive && (
+        <div className="flex w-full items-center justify-end gap-2 sm:ml-auto sm:w-auto">
           <button
             type="button"
-            onClick={handleArchiveCategory}
-            aria-label="Arquivar categoria"
-            title="Arquivar categoria"
+            onClick={() => setIsEditing((open) => !open)}
+            aria-label="Editar categoria"
+            aria-expanded={isEditing}
             className={ICON_BUTTON_CLASS}
           >
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-              archive
-            </span>
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
           </button>
-        )}
 
-        {canDelete && (
-          <button
-            type="button"
-            onClick={handleDeleteCategory}
-            aria-label="Excluir categoria"
-            title="As tarefas desta categoria serão movidas para outra categoria"
-            className={`${ICON_BUTTON_CLASS} hover:text-error`}
-          >
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-              delete
-            </span>
-          </button>
-        )}
+          {canArchive && (
+            <button
+              type="button"
+              onClick={handleArchiveCategory}
+              aria-label="Arquivar categoria"
+              title="Arquivar categoria"
+              className={ICON_BUTTON_CLASS}
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">archive</span>
+            </button>
+          )}
+
+          {canDelete && (
+            <button
+              type="button"
+              onClick={handleDeleteCategory}
+              aria-label="Excluir categoria"
+              title="As tarefas desta categoria serão movidas para outra categoria"
+              className={`${ICON_BUTTON_CLASS} hover:text-error`}
+            >
+              <span className="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+            </button>
+          )}
+        </div>
       </header>
 
       <ProgressBar value={stats.percent} label={`Progresso de ${category.name}`} className="h-2" />
@@ -136,6 +132,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
               onUpdate={updateTask}
               onDelete={deleteTask}
               onTogglePriority={setTaskPriority}
+              onReorder={reorderTask}
             />
           ))}
         </ul>
