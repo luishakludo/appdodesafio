@@ -20,7 +20,7 @@ const ubuntu = Ubuntu({
 
 export const metadata: Metadata = {
   title: 'PulseGoal — Produtividade e Objetivos',
-  description: 'Acompanhe suas metas, tarefas e pontos em um painel de produtividade.',
+  description: 'Organize suas tarefas, defina prioridades e acompanhe seus investimentos pessoais.',
   generator: 'v0.app',
   applicationName: 'PulseGoal',
   appleWebApp: {

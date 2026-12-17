@@ -9,8 +9,12 @@ import {
   clampPercent,
   countDoneTasks,
   createEmptyState,
+  type FrivolityCategory,
   type Goal,
+  type InvestmentKind,
   type MusicKey,
+  type PersonalExpense,
+  type PersonalInvestment,
   type PulseGoalState,
   type Task,
   type TaskCategory,
@@ -44,6 +48,17 @@ export interface TaskDraft {
 export interface CategoryDraft {
   name: string
   icon: string
+}
+
+export interface PersonalInvestmentDraft {
+  title: string
+  amount: number
+  kind: InvestmentKind
+}
+
+export interface PersonalExpenseDraft {
+  amount: number
+  category: FrivolityCategory
 }
 
 export interface UiState {
@@ -96,8 +111,25 @@ function isTask(value: unknown): value is Task {
     typeof value.points === 'number' &&
     Number.isFinite(value.points) &&
     typeof value.done === 'boolean' &&
-    typeof value.categoryId === 'string'
+    typeof value.categoryId === 'string' &&
+    (value.priority === undefined || typeof value.priority === 'boolean')
   )
+}
+
+const INVESTMENT_KINDS: InvestmentKind[] = ['facilidade', 'investimento']
+const FRIVOLITY_CATEGORIES: FrivolityCategory[] = ['Comida', 'Roupas', 'Entretenimento', 'Compras', 'Outros']
+
+function isPersonalInvestment(value: unknown): value is PersonalInvestment {
+  return isRecord(value) && typeof value.id === 'string' && typeof value.title === 'string' &&
+    typeof value.amount === 'number' && Number.isFinite(value.amount) &&
+    typeof value.kind === 'string' && INVESTMENT_KINDS.includes(value.kind as InvestmentKind) &&
+    typeof value.done === 'boolean'
+}
+
+function isPersonalExpense(value: unknown): value is PersonalExpense {
+  return isRecord(value) && typeof value.id === 'string' &&
+    typeof value.amount === 'number' && Number.isFinite(value.amount) &&
+    typeof value.category === 'string' && FRIVOLITY_CATEGORIES.includes(value.category as FrivolityCategory)
 }
 
 function isPulseGoalState(value: unknown): value is PulseGoalState {
@@ -112,7 +144,9 @@ function isPulseGoalState(value: unknown): value is PulseGoalState {
     Array.isArray(value.categories) &&
     value.categories.every(isCategory) &&
     Array.isArray(value.tasks) &&
-    value.tasks.every(isTask)
+    value.tasks.every(isTask) &&
+    (value.personalInvestments === undefined || (Array.isArray(value.personalInvestments) && value.personalInvestments.every(isPersonalInvestment))) &&
+    (value.personalExpenses === undefined || (Array.isArray(value.personalExpenses) && value.personalExpenses.every(isPersonalExpense)))
   )
 }
 
@@ -129,10 +163,16 @@ async function loadPulseGoalState(): Promise<PulseGoalState> {
   if (error) throw error
   if (!data) return createEmptyState()
   if (!isPulseGoalState(data.state)) throw new Error('Os dados do painel possuem um formato inválido.')
-  // Ao abrir o app, sempre começa na aba de tarefas; recargas posteriores mantêm a aba atual.
+  // Ao abrir o app, sempre começa na Home; recargas posteriores mantêm a aba atual.
   const activeView = hasLoadedOnce ? currentView : START_VIEW
   hasLoadedOnce = true
-  return { ...data.state, activeView }
+  return {
+    ...data.state,
+    activeView,
+    tasks: data.state.tasks.map((task) => ({ ...task, priority: task.priority === true })),
+    personalInvestments: Array.isArray(data.state.personalInvestments) ? data.state.personalInvestments : [],
+    personalExpenses: Array.isArray(data.state.personalExpenses) ? data.state.personalExpenses : [],
+  }
 }
 
 export function usePulseGoal() {
@@ -191,6 +231,7 @@ export function usePulseGoal() {
           points: draft.points,
           done: false,
           categoryId: draft.categoryId,
+          priority: false,
         }
         return { ...current, tasks: [...current.tasks, task] }
       }),
@@ -205,6 +246,51 @@ export function usePulseGoal() {
       })),
     deleteTask: (taskId: string) =>
       update((current) => ({ ...current, tasks: current.tasks.filter((task) => task.id !== taskId) })),
+    setTaskPriority: (taskId: string, priority: boolean) =>
+      update((current) => ({
+        ...current,
+        tasks: current.tasks.map((task) => task.id === taskId ? { ...task, priority } : task),
+      })),
+    addPersonalInvestment: (draft: PersonalInvestmentDraft) =>
+      update((current) => {
+        const title = draft.title.trim()
+        if (!title || !Number.isFinite(draft.amount) || draft.amount <= 0) return current
+        const item: PersonalInvestment = {
+          id: createId('i'),
+          title,
+          amount: Math.round(draft.amount * 100) / 100,
+          kind: draft.kind,
+          done: false,
+        }
+        return { ...current, personalInvestments: [...current.personalInvestments, item] }
+      }),
+    togglePersonalInvestment: (itemId: string) =>
+      update((current) => ({
+        ...current,
+        personalInvestments: current.personalInvestments.map((item) =>
+          item.id === itemId ? { ...item, done: !item.done } : item,
+        ),
+      })),
+    deletePersonalInvestment: (itemId: string) =>
+      update((current) => ({
+        ...current,
+        personalInvestments: current.personalInvestments.filter((item) => item.id !== itemId),
+      })),
+    addPersonalExpense: (draft: PersonalExpenseDraft) =>
+      update((current) => {
+        if (!Number.isFinite(draft.amount) || draft.amount <= 0 || !FRIVOLITY_CATEGORIES.includes(draft.category)) return current
+        const expense: PersonalExpense = {
+          id: createId('e'),
+          amount: Math.round(draft.amount * 100) / 100,
+          category: draft.category,
+        }
+        return { ...current, personalExpenses: [...current.personalExpenses, expense] }
+      }),
+    deletePersonalExpense: (expenseId: string) =>
+      update((current) => ({
+        ...current,
+        personalExpenses: current.personalExpenses.filter((expense) => expense.id !== expenseId),
+      })),
     addCategory: (draft: CategoryDraft) =>
       update((current) => ({
         ...current,

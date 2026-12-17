@@ -8,7 +8,7 @@ import { GoalsView } from '@/components/pulsegoal/goals-view'
 import { NavigationDock } from '@/components/pulsegoal/navigation-dock'
 import { NavigationDrawer } from '@/components/pulsegoal/navigation-drawer'
 import { ProfileView } from '@/components/pulsegoal/profile-view'
-import { StatsView } from '@/components/pulsegoal/stats-view'
+import { InvestmentsView } from '@/components/pulsegoal/investments-view'
 import { TasksView } from '@/components/pulsegoal/tasks-view'
 import { usePulseGoal } from '@/lib/pulsegoal/store'
 import { PulseGoalProvider } from '@/lib/pulsegoal/user-context'
@@ -76,7 +76,7 @@ function PulseGoalWorkspace() {
           {state.activeView === 'inicio' && <DashboardView />}
           {state.activeView === 'tarefas' && <TasksView />}
           {state.activeView === 'desafios' && <ChallengesView />}
-          {state.activeView === 'estatisticas' && <StatsView />}
+          {state.activeView === 'estatisticas' && <InvestmentsView />}
           {state.activeView === 'perfil' && <ProfileView />}
           {state.activeView === 'objetivos' && <GoalsView />}
         </main>

@@ -14,7 +14,7 @@ const ICON_BUTTON_CLASS =
   'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-surface-container-high text-on-surface transition-colors duration-state-change ease-state-change hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export function CategoryDetail({ category }: CategoryDetailProps) {
-  const { state, toggleTask, updateTask, deleteTask, updateCategory, deleteCategory, setCategoryArchived } =
+  const { state, toggleTask, updateTask, deleteTask, setTaskPriority, updateCategory, deleteCategory, setCategoryArchived } =
     usePulseGoal()
   const { openCategory } = useUi()
   const [isEditing, setIsEditing] = useState(false)
@@ -135,6 +135,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
               onToggle={toggleTask}
               onUpdate={updateTask}
               onDelete={deleteTask}
+              onTogglePriority={setTaskPriority}
             />
           ))}
         </ul>

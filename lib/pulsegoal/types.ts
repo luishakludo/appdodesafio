@@ -25,6 +25,24 @@ export interface Task {
   points: number
   done: boolean
   categoryId: string
+  priority: boolean
+}
+
+export type InvestmentKind = 'facilidade' | 'investimento'
+export type FrivolityCategory = 'Comida' | 'Roupas' | 'Entretenimento' | 'Compras' | 'Outros'
+
+export interface PersonalInvestment {
+  id: string
+  title: string
+  amount: number
+  kind: InvestmentKind
+  done: boolean
+}
+
+export interface PersonalExpense {
+  id: string
+  amount: number
+  category: FrivolityCategory
 }
 
 export interface PulseGoalState {
@@ -34,6 +52,8 @@ export interface PulseGoalState {
   goals: Goal[]
   categories: TaskCategory[]
   tasks: Task[]
+  personalInvestments: PersonalInvestment[]
+  personalExpenses: PersonalExpense[]
 }
 
 export const CHALLENGE_TARGET = 3
@@ -76,6 +96,8 @@ export function createEmptyState(): PulseGoalState {
     goals: [],
     categories: [],
     tasks: [],
+    personalInvestments: [],
+    personalExpenses: [],
   }
 }
 
