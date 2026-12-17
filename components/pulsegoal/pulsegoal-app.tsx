@@ -72,7 +72,7 @@ function PulseGoalWorkspace() {
         )}
         <AppHeader />
 
-        <main className="flex w-full flex-col">
+        <main key={state.activeView} className="app-view-enter flex w-full flex-col">
           {state.activeView === 'inicio' && <DashboardView />}
           {state.activeView === 'tarefas' && <TasksView />}
           {state.activeView === 'desafios' && <ChallengesView />}
