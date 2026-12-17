@@ -12,13 +12,14 @@ interface TaskRowProps {
   onDelete: (taskId: string) => void
   onTogglePriority: (taskId: string, priority: boolean) => void
   onReorder?: (taskId: string, beforeTaskId: string) => void
+  variant?: 'default' | 'priority'
 }
 
 const FIELD_CLASS =
   'w-full rounded-md border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-primary'
 const SWIPE_THRESHOLD = 58
 
-export function TaskRow({ task, categories, onToggle, onUpdate, onDelete, onTogglePriority, onReorder }: TaskRowProps) {
+export function TaskRow({ task, categories, onToggle, onUpdate, onDelete, onTogglePriority, onReorder, variant = 'default' }: TaskRowProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [openAction, setOpenAction] = useState<'delete' | 'edit' | null>(null)
   const [title, setTitle] = useState(task.title)
@@ -112,7 +113,7 @@ export function TaskRow({ task, categories, onToggle, onUpdate, onDelete, onTogg
         transition,
         zIndex: isDragging ? 1 : undefined,
       }}
-      className={`relative my-1 overflow-hidden rounded-xl transition-shadow ${isDragging ? 'z-10 scale-[1.02] shadow-lg ring-2 ring-primary/40' : ''}`}
+      className={`relative overflow-hidden rounded-xl transition-shadow ${variant === 'priority' ? 'my-0 border border-outline-variant/70 bg-surface-container-low' : 'my-1'} ${isDragging ? 'z-10 scale-[1.02] shadow-lg ring-2 ring-primary/40' : ''}`}
     >
       <div className={`absolute inset-y-0 left-0 flex w-[88px] items-center justify-center bg-error-container text-on-error-container ${openAction === 'delete' ? 'z-10' : ''}`}>
         <button
@@ -145,7 +146,7 @@ export function TaskRow({ task, categories, onToggle, onUpdate, onDelete, onTogg
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => { startPoint.current = null }}
-        className={`relative flex min-h-[68px] items-center gap-3 border-b border-outline-variant bg-surface-container-low px-3 py-2.5 transition-transform duration-200 ${
+        className={`relative flex items-center transition-transform duration-200 ${variant === 'priority' ? 'min-h-14 gap-2 bg-surface-container-low px-3 py-2' : 'min-h-[68px] gap-3 border-b border-outline-variant bg-surface-container-low px-3 py-2.5'} ${
           openAction === 'delete' ? 'translate-x-[88px]' : openAction === 'edit' ? '-translate-x-[88px]' : ''
         }`}
       >
@@ -185,7 +186,7 @@ export function TaskRow({ task, categories, onToggle, onUpdate, onDelete, onTogg
           aria-pressed={task.priority}
           data-gesture-ignore
           title={task.priority ? 'Remover prioridade' : 'Marcar como prioridade'}
-          className={`inline-flex size-9 shrink-0 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${task.priority ? 'text-primary' : 'text-on-surface-variant hover:text-primary'}`}
+          className={`inline-flex size-9 shrink-0 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${variant === 'priority' ? 'rounded-lg bg-primary/10 text-primary hover:bg-primary/15' : `rounded-md ${task.priority ? 'text-primary' : 'text-on-surface-variant hover:text-primary'}`}`}
         >
           <span className="material-symbols-outlined text-title-md" aria-hidden="true">flag</span>
         </button>
