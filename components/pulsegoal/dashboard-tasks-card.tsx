@@ -5,9 +5,9 @@ import { countDoneTasks } from '@/lib/pulsegoal/types'
 const PREVIEW_LIMIT = 5
 
 export function DashboardTasksCard() {
-  const { state, setActiveView, toggleTask, updateTask, deleteTask } = usePulseGoal()
-  const doneCount = countDoneTasks(state.tasks)
-  const previewTasks = [...state.tasks]
+  const { state, setActiveView, toggleTask, updateTask, deleteTask, setTaskPriority } = usePulseGoal()
+  const priorityTasks = [...state.tasks]
+    .filter((task) => task.priority)
     .sort((a, b) => Number(a.done) - Number(b.done))
     .slice(0, PREVIEW_LIMIT)
 
@@ -20,12 +20,12 @@ export function DashboardTasksCard() {
         <div className="flex min-w-0 flex-col">
           <h2 id="dashboard-tasks-heading" className="flex items-center gap-gutter-sm font-headline text-title-md text-on-surface">
             <span className="material-symbols-outlined text-title-md text-primary" aria-hidden="true">
-              bar_chart
+              bolt
             </span>
-            Tarefas
+            Para fazer agora
           </h2>
           <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
-            {doneCount} de {state.tasks.length} concluídas
+            {priorityTasks.length} {priorityTasks.length === 1 ? 'prioridade' : 'prioridades'}
           </p>
         </div>
 
@@ -41,9 +41,9 @@ export function DashboardTasksCard() {
         </button>
       </header>
 
-      {previewTasks.length > 0 ? (
+      {priorityTasks.length > 0 ? (
         <ul className="mt-gutter-sm divide-y divide-outline-variant">
-          {previewTasks.map((task) => (
+          {priorityTasks.map((task) => (
             <TaskRow
               key={task.id}
               task={task}
@@ -51,12 +51,13 @@ export function DashboardTasksCard() {
               onToggle={toggleTask}
               onUpdate={updateTask}
               onDelete={deleteTask}
+              onTogglePriority={setTaskPriority}
             />
           ))}
         </ul>
       ) : (
         <p className="mt-gutter-sm font-body text-body-md text-on-surface-variant">
-          Nenhuma tarefa ainda. Abra Tarefas para criar a primeira.
+          Nenhuma prioridade marcada ainda. Em Tarefas, toque no marcador de bandeira para escolher o que vem primeiro.
         </p>
       )}
     </section>

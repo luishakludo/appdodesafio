@@ -8,12 +8,13 @@ interface TaskRowProps {
   onToggle: (taskId: string) => void
   onUpdate: (taskId: string, draft: TaskDraft) => void
   onDelete: (taskId: string) => void
+  onTogglePriority: (taskId: string, priority: boolean) => void
 }
 
 const FIELD_CLASS =
   'w-full rounded-md border border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-primary'
 
-export function TaskRow({ task, categories, onToggle, onUpdate, onDelete }: TaskRowProps) {
+export function TaskRow({ task, categories, onToggle, onUpdate, onDelete, onTogglePriority }: TaskRowProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [title, setTitle] = useState(task.title)
   const [points, setPoints] = useState(String(task.points))
@@ -129,6 +130,19 @@ export function TaskRow({ task, categories, onToggle, onUpdate, onDelete }: Task
         >
           +{task.points} pts
         </span>
+
+        <button
+          type="button"
+          onClick={() => onTogglePriority(task.id, !task.priority)}
+          aria-label={task.priority ? `Remover ${task.title} das prioridades` : `Marcar ${task.title} para fazer agora`}
+          aria-pressed={task.priority}
+          title={task.priority ? 'Remover das prioridades' : 'Fazer agora'}
+          className={`inline-flex h-8 w-8 items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${task.priority ? 'text-primary' : 'text-on-surface-variant hover:text-primary'}`}
+        >
+          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+            flag
+          </span>
+        </button>
 
         <button
           type="button"

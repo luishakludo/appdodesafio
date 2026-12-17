@@ -1,13 +1,18 @@
-import { ChallengeCore } from '@/components/pulsegoal/challenge-core'
 import { DashboardTasksCard } from '@/components/pulsegoal/dashboard-tasks-card'
-import { NextGoalCard } from '@/components/pulsegoal/next-goal-card'
 
 export function DashboardView() {
   return (
-    <div className="flex w-full flex-col items-center gap-gutter-lg">
-      <NextGoalCard />
-      <ChallengeCore />
+    <section aria-labelledby="home-heading" className="flex w-full flex-col gap-gutter-lg">
+      <header>
+        <p className="font-label text-label-md uppercase tracking-wide text-primary">Seu painel</p>
+        <h1 id="home-heading" className="mt-1 font-headline text-headline-lg text-on-surface">
+          O que fazer agora
+        </h1>
+        <p className="mt-1 font-body text-body-md text-on-surface-variant">
+          Deixe o próximo passo sempre à vista.
+        </p>
+      </header>
       <DashboardTasksCard />
-    </div>
+    </section>
   )
 }

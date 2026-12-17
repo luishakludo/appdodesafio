@@ -14,7 +14,7 @@ export function NavigationDock({ activeView }: NavigationDockProps) {
       aria-label="Navegação inferior"
       className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-gutter-md"
     >
-      <div className="surface-dock-tactile pointer-events-auto grid w-full max-w-md grid-cols-4 gap-2 rounded-xl border border-outline-variant p-2">
+      <div className="surface-dock-tactile pointer-events-auto grid w-full max-w-lg grid-cols-5 gap-1 rounded-xl border border-outline-variant p-2">
         {DOCK_ITEMS.map((item) => {
           const isActive = item.view === activeView
           const disabled = isViewDisabled(item.view)
