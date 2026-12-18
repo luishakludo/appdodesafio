@@ -10,6 +10,7 @@ import {
   countDoneTasks,
   createEmptyState,
   type FrivolityCategory,
+  type DailyTask,
   type Goal,
   type InvestmentKind,
   type MusicKey,
@@ -119,6 +120,15 @@ function isTask(value: unknown): value is Task {
   )
 }
 
+function isDailyTask(value: unknown): value is DailyTask {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.title === 'string' &&
+    (value.completedOn === null || (typeof value.completedOn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.completedOn)))
+  )
+}
+
 const INVESTMENT_KINDS: InvestmentKind[] = ['facilidade', 'investimento']
 const FRIVOLITY_CATEGORIES: FrivolityCategory[] = ['Comida', 'Roupas', 'Entretenimento', 'Compras', 'Outros']
 
@@ -148,6 +158,7 @@ function isPulseGoalState(value: unknown): value is PulseGoalState {
     value.categories.every(isCategory) &&
     Array.isArray(value.tasks) &&
     value.tasks.every(isTask) &&
+    (value.dailyTasks === undefined || (Array.isArray(value.dailyTasks) && value.dailyTasks.every(isDailyTask))) &&
     (value.personalInvestments === undefined || (Array.isArray(value.personalInvestments) && value.personalInvestments.every(isPersonalInvestment))) &&
     (value.personalExpenses === undefined || (Array.isArray(value.personalExpenses) && value.personalExpenses.every(isPersonalExpense)))
   )
@@ -173,6 +184,7 @@ async function loadPulseGoalState(): Promise<PulseGoalState> {
     ...data.state,
     activeView,
     tasks: data.state.tasks.map((task) => ({ ...task, priority: task.priority === true })),
+    dailyTasks: Array.isArray(data.state.dailyTasks) ? data.state.dailyTasks : [],
     personalInvestments: Array.isArray(data.state.personalInvestments) ? data.state.personalInvestments : [],
     personalExpenses: Array.isArray(data.state.personalExpenses) ? data.state.personalExpenses : [],
   }
@@ -249,6 +261,26 @@ export function usePulseGoal() {
       })),
     deleteTask: (taskId: string) =>
       update((current) => ({ ...current, tasks: current.tasks.filter((task) => task.id !== taskId) })),
+    addDailyTask: (title: string) =>
+      update((current) => {
+        const normalizedTitle = title.trim().slice(0, 120)
+        if (!normalizedTitle) return current
+        return {
+          ...current,
+          dailyTasks: [...current.dailyTasks, { id: createId('d'), title: normalizedTitle, completedOn: null }],
+        }
+      }),
+    toggleDailyTask: (taskId: string, today: string) =>
+      update((current) => ({
+        ...current,
+        dailyTasks: current.dailyTasks.map((task) =>
+          task.id === taskId
+            ? { ...task, completedOn: task.completedOn === today ? null : today }
+            : task,
+        ),
+      })),
+    deleteDailyTask: (taskId: string) =>
+      update((current) => ({ ...current, dailyTasks: current.dailyTasks.filter((task) => task.id !== taskId) })),
     setTaskPriority: (taskId: string, priority: boolean) =>
       update((current) => ({
         ...current,

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CategoryForm } from '@/components/pulsegoal/category-form'
+import { DailyTasksSection } from '@/components/pulsegoal/daily-tasks-section'
 import { ProgressBar } from '@/components/pulsegoal/progress-bar'
 import { usePulseGoal, useUi } from '@/lib/pulsegoal/store'
 import {
@@ -150,6 +151,10 @@ export function CategoryOverview() {
           )}
         </div>
       )}
+
+      <div className="w-full pt-gutter-md">
+        <DailyTasksSection mode="manage" />
+      </div>
     </section>
   )
 }

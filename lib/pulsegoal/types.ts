@@ -32,6 +32,12 @@ export interface Task {
   priority: boolean
 }
 
+export interface DailyTask {
+  id: string
+  title: string
+  completedOn: string | null
+}
+
 export type InvestmentKind = 'facilidade' | 'investimento'
 export type FrivolityCategory = 'Comida' | 'Roupas' | 'Entretenimento' | 'Compras' | 'Outros'
 
@@ -56,6 +62,7 @@ export interface PulseGoalState {
   goals: Goal[]
   categories: TaskCategory[]
   tasks: Task[]
+  dailyTasks: DailyTask[]
   personalInvestments: PersonalInvestment[]
   personalExpenses: PersonalExpense[]
 }
@@ -100,6 +107,7 @@ export function createEmptyState(): PulseGoalState {
     goals: [],
     categories: [],
     tasks: [],
+    dailyTasks: [],
     personalInvestments: [],
     personalExpenses: [],
   }

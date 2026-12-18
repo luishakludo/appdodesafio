@@ -1,4 +1,5 @@
 import { DashboardTasksCard } from '@/components/pulsegoal/dashboard-tasks-card'
+import { DailyTasksSection } from '@/components/pulsegoal/daily-tasks-section'
 import { NextGoalCard } from '@/components/pulsegoal/next-goal-card'
 
 export function DashboardView() {
@@ -17,6 +18,7 @@ export function DashboardView() {
         <DashboardTasksCard />
         <NextGoalCard />
       </div>
+      <DailyTasksSection mode="home" />
     </section>
   )
 }
