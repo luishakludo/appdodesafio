@@ -109,6 +109,7 @@ export function InvestmentsView() {
         <h1 id="investments-title" className="font-headline text-headline-lg text-on-surface">Meu porquinho</h1>
       </header>
 
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:items-start">
       <section aria-label="Lista de compras" className="surface-tactile flex flex-col gap-4 rounded-2xl border border-outline-variant p-4">
         <div className="grid grid-cols-2 rounded-xl bg-surface-container-low p-1" role="group" aria-label="Tipo de compra">
           {LISTS.map((list) => {
@@ -201,6 +202,7 @@ export function InvestmentsView() {
           )}
         </div>
       </details>
+      </div>
 
       {isAdding && (
         <ModalShell titleId="investment-modal-title" onClose={() => setIsAdding(false)}>

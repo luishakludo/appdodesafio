@@ -45,7 +45,7 @@ export function CategoryOverview() {
         </p>
       </header>
 
-      <div className="flex w-full max-w-sm items-center gap-gutter-md">
+      <div className="flex w-full max-w-2xl items-center gap-gutter-md">
         <ProgressBar value={overallPercent} label="Progresso geral das tarefas" className="h-1.5" />
         <span className="font-label text-label-md tabular-nums text-primary">{overallPercent}%</span>
       </div>
@@ -75,7 +75,7 @@ export function CategoryOverview() {
       )}
 
       {activeCategories.length > 0 ? (
-        <ul className="grid w-full max-w-2xl grid-cols-2 gap-gutter-md lg:grid-cols-3">
+        <ul className="grid w-full grid-cols-2 gap-gutter-md lg:grid-cols-3 2xl:grid-cols-4">
           {activeCategories.map((category) => (
             <li key={category.id}>
               <CategoryCard
@@ -97,7 +97,7 @@ export function CategoryOverview() {
       )}
 
       {archivedCategories.length > 0 && (
-        <div className="flex w-full max-w-2xl flex-col items-center gap-gutter-md">
+        <div className="flex w-full flex-col items-center gap-gutter-md">
           <button
             type="button"
             aria-expanded={showArchived}

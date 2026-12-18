@@ -5,7 +5,7 @@ export function AppHeader() {
   const { openDrawer } = useUi()
 
   return (
-    <header className="flex items-center justify-between">
+    <header className="flex items-center justify-between lg:hidden">
       <button
         type="button"
         onClick={openDrawer}
