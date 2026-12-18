@@ -21,11 +21,11 @@ export function NavigationDrawer({ activeView }: NavigationDrawerProps) {
 
   return (
     <>
-      <div aria-hidden="true" onClick={closeDrawer} className="fixed inset-0 z-40 bg-surface/80 backdrop-blur-sm" />
+      <div aria-hidden="true" onClick={closeDrawer} className="drawer-overlay-enter fixed inset-0 z-40 bg-surface/80 backdrop-blur-sm" />
 
       <aside
         aria-label="Menu lateral"
-        className="surface-tactile fixed top-0 left-0 z-50 flex min-h-dvh w-72 flex-col justify-between gap-gutter-lg border-r border-outline-variant p-gutter-lg"
+        className="drawer-panel-enter surface-tactile fixed top-0 left-0 z-50 flex min-h-dvh w-72 flex-col justify-between gap-gutter-lg border-r border-outline-variant p-gutter-lg"
       >
         <div className="flex flex-col gap-gutter-lg">
           <div className="flex items-center justify-between">

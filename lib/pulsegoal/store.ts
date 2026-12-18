@@ -259,8 +259,8 @@ export function usePulseGoal() {
           return current
         }
         const categoryTasks = current.tasks.filter((task) => task.categoryId === movingTask.categoryId)
+        const targetIndex = categoryTasks.findIndex((task) => task.id === beforeTaskId)
         const reordered = categoryTasks.filter((task) => task.id !== taskId)
-        const targetIndex = reordered.findIndex((task) => task.id === beforeTaskId)
         reordered.splice(targetIndex, 0, movingTask)
         let index = 0
         return {
