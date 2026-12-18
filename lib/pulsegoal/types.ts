@@ -16,8 +16,12 @@ export interface TaskCategory {
   id: string
   name: string
   icon: string
+  color?: string
+  pinned?: boolean
   archived?: boolean
 }
+
+export const DEFAULT_CATEGORY_COLOR = '#FF6A00'
 
 export interface Task {
   id: string

@@ -6,7 +6,7 @@ import { ProgressBar } from '@/components/pulsegoal/progress-bar'
 import { TaskForm } from '@/components/pulsegoal/task-form'
 import { TaskRow } from '@/components/pulsegoal/task-row'
 import { usePulseGoal, useUi } from '@/lib/pulsegoal/store'
-import { getCategoryStats, type TaskCategory } from '@/lib/pulsegoal/types'
+import { DEFAULT_CATEGORY_COLOR, getCategoryStats, type TaskCategory } from '@/lib/pulsegoal/types'
 
 interface CategoryDetailProps {
   category: TaskCategory
@@ -21,6 +21,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
   const { openCategory } = useUi()
   const [isEditing, setIsEditing] = useState(false)
 
+  const categoryColor = category.color ?? DEFAULT_CATEGORY_COLOR
   const categoryTasks = state.tasks.filter((task) => task.categoryId === category.id)
   const tasks = categoryTasks.filter((task) => !task.done)
   const completedTasks = categoryTasks.filter((task) => task.done)
@@ -61,8 +62,11 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
         </button>
 
         <div className="flex min-w-0 flex-1 items-center gap-gutter-sm">
-          <span className="surface-icon-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-primary-container">
-            <span className="material-symbols-outlined text-headline-md text-primary" aria-hidden="true">
+          <span
+            className="surface-icon-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-md border"
+            style={{ color: categoryColor, borderColor: `${categoryColor}80`, backgroundColor: `${categoryColor}1A` }}
+          >
+            <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
               {category.icon}
             </span>
           </span>
@@ -113,7 +117,7 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
         </div>
       </header>
 
-      <ProgressBar value={stats.percent} label={`Progresso de ${category.name}`} className="h-2" />
+      <ProgressBar value={stats.percent} label={`Progresso de ${category.name}`} className="h-2" accentColor={categoryColor} />
 
       {isEditing && (
         <CategoryForm

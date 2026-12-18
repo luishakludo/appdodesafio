@@ -48,6 +48,8 @@ export interface TaskDraft {
 export interface CategoryDraft {
   name: string
   icon: string
+  color: string
+  pinned: boolean
 }
 
 export interface PersonalInvestmentDraft {
@@ -99,6 +101,8 @@ function isCategory(value: unknown): value is TaskCategory {
     typeof value.id === 'string' &&
     typeof value.name === 'string' &&
     typeof value.icon === 'string' &&
+    (value.color === undefined || (typeof value.color === 'string' && /^#[\da-f]{6}$/i.test(value.color))) &&
+    (value.pinned === undefined || typeof value.pinned === 'boolean') &&
     (value.archived === undefined || typeof value.archived === 'boolean')
   )
 }
@@ -311,13 +315,21 @@ export function usePulseGoal() {
     addCategory: (draft: CategoryDraft) =>
       update((current) => ({
         ...current,
-        categories: [...current.categories, { id: createId('c'), name: draft.name, icon: draft.icon }],
+        categories: [...current.categories, {
+          id: createId('c'),
+          name: draft.name,
+          icon: draft.icon,
+          color: draft.color,
+          pinned: draft.pinned,
+        }],
       })),
     updateCategory: (categoryId: string, draft: CategoryDraft) =>
       update((current) => ({
         ...current,
         categories: current.categories.map((category) =>
-          category.id === categoryId ? { ...category, name: draft.name, icon: draft.icon } : category,
+          category.id === categoryId
+            ? { ...category, name: draft.name, icon: draft.icon, color: draft.color, pinned: draft.pinned }
+            : category,
         ),
       })),
     setCategoryArchived: (categoryId: string, archived: boolean) =>
