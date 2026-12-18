@@ -86,7 +86,7 @@ function GoalForm({ goalId, onClose }: GoalFormProps) {
       ])
       const saved = await saveGoal({
         id: goalId,
-        name: trimmedName,
+        name: trimmedName.toLocaleUpperCase('pt-BR'),
         targetValue: target,
         progress: Number(progress),
         image: savedImage,
@@ -154,7 +154,7 @@ function GoalForm({ goalId, onClose }: GoalFormProps) {
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Nome do objetivo"
-            className={FIELD_CLASS}
+            className={`${FIELD_CLASS} uppercase`}
           />
         </label>
 

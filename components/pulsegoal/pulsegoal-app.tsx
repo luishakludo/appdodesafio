@@ -57,11 +57,13 @@ function PulseGoalWorkspace() {
   }
 
   return (
-    <div className="relative flex min-h-dvh w-full flex-col overflow-x-hidden bg-surface">
+    <div className="relative flex min-h-dvh w-full flex-col overflow-x-hidden bg-surface lg:flex-row">
       <div aria-hidden="true" className="ambient-top-curve pointer-events-none fixed inset-x-0 top-0 z-0 h-56" />
       <div aria-hidden="true" className="ambient-bottom-curve pointer-events-none fixed inset-x-0 bottom-0 z-0 h-44" />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col gap-gutter-lg px-gutter-md pt-gutter-md pb-28 md:max-w-5xl">
+      <NavigationDrawer activeView={state.activeView} />
+
+      <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col gap-gutter-lg px-gutter-md pt-gutter-md pb-28 md:max-w-5xl lg:mx-0 lg:min-w-0 lg:max-w-none lg:px-gutter-xl lg:pt-gutter-xl lg:pb-gutter-xl">
         {saveError && (
           <p role="alert" className="flex items-center justify-between gap-3 rounded-md border border-error/50 bg-surface-container-high p-gutter-sm font-body text-body-sm text-error">
             <span>{saveError}</span>
@@ -72,7 +74,7 @@ function PulseGoalWorkspace() {
         )}
         <AppHeader />
 
-        <main key={state.activeView} className="app-view-enter flex w-full flex-col">
+        <main key={state.activeView} className="app-view-enter mx-auto flex w-full max-w-6xl flex-col">
           {state.activeView === 'inicio' && <DashboardView />}
           {state.activeView === 'tarefas' && <TasksView />}
           {state.activeView === 'desafios' && <ChallengesView />}
@@ -83,7 +85,6 @@ function PulseGoalWorkspace() {
       </div>
 
       <NavigationDock activeView={state.activeView} />
-      <NavigationDrawer activeView={state.activeView} />
       <GoalFormModal />
     </div>
   )

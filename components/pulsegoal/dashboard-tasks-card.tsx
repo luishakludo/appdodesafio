@@ -12,7 +12,7 @@ export function DashboardTasksCard() {
   return (
     <section
       aria-labelledby="dashboard-tasks-heading"
-      className="surface-tactile w-full max-w-md rounded-2xl border border-outline-variant/80 bg-surface-container-low p-gutter-md shadow-lg"
+      className="surface-tactile w-full rounded-2xl border border-outline-variant/80 bg-surface-container-low p-gutter-md shadow-lg"
     >
       <header className="flex items-center justify-between gap-gutter-sm">
         <div className="flex min-w-0 items-center gap-3">

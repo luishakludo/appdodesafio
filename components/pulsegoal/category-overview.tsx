@@ -3,6 +3,7 @@ import { CategoryForm } from '@/components/pulsegoal/category-form'
 import { ProgressBar } from '@/components/pulsegoal/progress-bar'
 import { usePulseGoal, useUi } from '@/lib/pulsegoal/store'
 import {
+  DEFAULT_CATEGORY_COLOR,
   countDoneTasks,
   getCategoryStats,
   type CategoryStats,
@@ -18,7 +19,9 @@ export function CategoryOverview() {
   const [isCreating, setIsCreating] = useState(false)
   const [showArchived, setShowArchived] = useState(false)
 
-  const activeCategories = state.categories.filter((category) => !category.archived)
+  const activeCategories = state.categories
+    .filter((category) => !category.archived)
+    .sort((first, second) => Number(second.pinned === true) - Number(first.pinned === true))
   const archivedCategories = state.categories.filter((category) => category.archived)
   const canDelete = state.categories.length > 1
   const canArchive = activeCategories.length > 1
@@ -42,7 +45,7 @@ export function CategoryOverview() {
         </p>
       </header>
 
-      <div className="flex w-full max-w-sm items-center gap-gutter-md">
+      <div className="flex w-full max-w-2xl items-center gap-gutter-md">
         <ProgressBar value={overallPercent} label="Progresso geral das tarefas" className="h-1.5" />
         <span className="font-label text-label-md tabular-nums text-primary">{overallPercent}%</span>
       </div>
@@ -72,7 +75,7 @@ export function CategoryOverview() {
       )}
 
       {activeCategories.length > 0 ? (
-        <ul className="grid w-full max-w-2xl grid-cols-2 gap-gutter-md lg:grid-cols-3">
+        <ul className="grid w-full grid-cols-2 gap-gutter-md lg:grid-cols-3 2xl:grid-cols-4">
           {activeCategories.map((category) => (
             <li key={category.id}>
               <CategoryCard
@@ -94,7 +97,7 @@ export function CategoryOverview() {
       )}
 
       {archivedCategories.length > 0 && (
-        <div className="flex w-full max-w-2xl flex-col items-center gap-gutter-md">
+        <div className="flex w-full flex-col items-center gap-gutter-md">
           <button
             type="button"
             aria-expanded={showArchived}
@@ -112,7 +115,11 @@ export function CategoryOverview() {
               {archivedCategories.map((category) => (
                 <li key={category.id} className="flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm">
                   <span className="flex min-w-0 items-center gap-gutter-sm">
-                    <span className="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">
+                    <span
+                      className="material-symbols-outlined text-title-md"
+                      aria-hidden="true"
+                      style={{ color: category.color ?? DEFAULT_CATEGORY_COLOR }}
+                    >
                       {category.icon}
                     </span>
                     <span className="truncate font-body text-body-md text-on-surface">{category.name}</span>
@@ -157,23 +164,41 @@ interface CategoryCardProps {
 }
 
 function CategoryCard({ category, stats, canArchive, canDelete, onOpen, onArchive, onDelete }: CategoryCardProps) {
+  const color = category.color ?? DEFAULT_CATEGORY_COLOR
+  const isPinned = category.pinned === true
+
   return (
-    <article className="surface-tactile flex h-full flex-col items-center gap-gutter-sm rounded-2xl border border-outline-variant bg-surface-container-low p-gutter-md text-center transition-colors duration-state-change ease-state-change hover:border-primary/50">
+    <article
+      className={`surface-tactile flex h-full flex-col items-center gap-gutter-sm rounded-2xl ${isPinned ? 'border-2' : 'border'} border-outline-variant bg-surface-container-low p-gutter-md text-center transition-colors duration-state-change ease-state-change hover:border-primary/50`}
+      style={{ borderColor: `${color}99`, backgroundColor: isPinned ? `${color}12` : undefined }}
+    >
       <button
         type="button"
         onClick={onOpen}
         aria-label={`Abrir tarefas da categoria ${category.name}`}
         className="group flex w-full flex-1 flex-col items-center justify-center gap-gutter-md rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <span className="surface-icon-tactile flex size-12 items-center justify-center rounded-2xl bg-primary-container text-primary transition-transform duration-state-change ease-state-change group-hover:scale-105">
+        <span
+          className="surface-icon-tactile flex size-12 items-center justify-center rounded-2xl border border-outline-variant transition-transform duration-state-change ease-state-change group-hover:scale-105"
+          style={{ color, backgroundColor: `${color}1A`, borderColor: `${color}80` }}
+        >
           <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
             {category.icon}
           </span>
         </span>
         <span className="font-title text-title-md text-on-surface">{category.name}</span>
+        {isPinned && (
+          <span
+            className="inline-flex items-center gap-1 rounded-full border px-2 py-1 font-label text-label-sm"
+            style={{ color, borderColor: `${color}66`, backgroundColor: `${color}14` }}
+          >
+            <span className="material-symbols-outlined" aria-hidden="true">push_pin</span>
+            No topo
+          </span>
+        )}
         <span className="flex w-full max-w-40 items-center gap-gutter-sm">
-          <ProgressBar value={stats.percent} label={`Progresso de ${category.name}`} className="h-2" />
-          <span className="min-w-10 text-right font-label text-label-md tabular-nums text-primary">{stats.percent}%</span>
+          <ProgressBar value={stats.percent} label={`Progresso de ${category.name}`} className="h-2" accentColor={color} />
+          <span className="min-w-10 text-right font-label text-label-md tabular-nums" style={{ color }}>{stats.percent}%</span>
         </span>
       </button>
 

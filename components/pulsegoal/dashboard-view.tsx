@@ -1,4 +1,5 @@
 import { DashboardTasksCard } from '@/components/pulsegoal/dashboard-tasks-card'
+import { NextGoalCard } from '@/components/pulsegoal/next-goal-card'
 
 export function DashboardView() {
   return (
@@ -12,7 +13,10 @@ export function DashboardView() {
           Deixe o próximo passo sempre à vista.
         </p>
       </header>
-      <DashboardTasksCard />
+      <div className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.85fr)] lg:items-start">
+        <DashboardTasksCard />
+        <NextGoalCard />
+      </div>
     </section>
   )
 }

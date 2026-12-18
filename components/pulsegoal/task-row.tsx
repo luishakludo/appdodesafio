@@ -39,7 +39,7 @@ export function TaskRow({ task, categories, onToggle, onUpdate, onDelete, onTogg
 
   const handleSave = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const trimmedTitle = title.trim()
+    const trimmedTitle = title.trim().toLocaleUpperCase('pt-BR')
     if (!trimmedTitle) return
     onUpdate(task.id, { title: trimmedTitle, points: task.points, categoryId })
     setIsEditing(false)
@@ -70,7 +70,7 @@ export function TaskRow({ task, categories, onToggle, onUpdate, onDelete, onTogg
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             aria-label="Título da tarefa"
-            className={FIELD_CLASS}
+            className={`${FIELD_CLASS} uppercase`}
           />
           <select
             value={categoryId}

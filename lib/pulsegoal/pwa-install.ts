@@ -20,6 +20,8 @@ export type PwaInstallState = {
   canPrompt: boolean
   ios: boolean
   iosSafari: boolean
+  android: boolean
+  windows: boolean
 }
 
 const SERVER_STATE: PwaInstallState = {
@@ -28,6 +30,8 @@ const SERVER_STATE: PwaInstallState = {
   canPrompt: false,
   ios: false,
   iosSafari: false,
+  android: false,
+  windows: false,
 }
 
 let state: PwaInstallState = SERVER_STATE
@@ -50,15 +54,20 @@ function detectPlatform() {
   const isIpadOs = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
   const ios = /iPad|iPhone|iPod/.test(ua) || isIpadOs
   const otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|GSA/.test(ua)
-  return { ios, iosSafari: ios && !otherBrowser }
+  return {
+    ios,
+    iosSafari: ios && !otherBrowser,
+    android: /Android/.test(ua),
+    windows: /Windows NT/.test(ua),
+  }
 }
 
 export function initPwaInstall() {
   if (initialized || typeof window === 'undefined') return
   initialized = true
 
-  const { ios, iosSafari } = detectPlatform()
-  emit({ ready: true, installed: detectStandalone(), ios, iosSafari })
+  const { ios, iosSafari, android, windows } = detectPlatform()
+  emit({ ready: true, installed: detectStandalone(), ios, iosSafari, android, windows })
 
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault()
