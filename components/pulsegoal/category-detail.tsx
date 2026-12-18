@@ -16,7 +16,7 @@ const ICON_BUTTON_CLASS =
   'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-outline-variant bg-surface-container-high text-on-surface transition-colors duration-state-change ease-state-change hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export function CategoryDetail({ category }: CategoryDetailProps) {
-  const { state, toggleTask, updateTask, deleteTask, setTaskPriority, reorderTask, updateCategory, deleteCategory, setCategoryArchived } =
+  const { state, toggleTask, updateTask, deleteTask, setTaskPriority, reorderTask,     updateCategory, deleteCategory, setCategoryArchived, setCategoryPinned } =
     usePulseGoal()
   const { openCategory } = useUi()
   const [isEditing, setIsEditing] = useState(false)
@@ -89,6 +89,17 @@ export function CategoryDetail({ category }: CategoryDetailProps) {
             className={ICON_BUTTON_CLASS}
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCategoryPinned(category.id, !category.pinned)}
+            aria-label={category.pinned ? 'Desafixar categoria' : 'Fixar categoria no topo'}
+            aria-pressed={category.pinned === true}
+            title={category.pinned ? 'Desafixar categoria' : 'Fixar categoria no topo'}
+            className={ICON_BUTTON_CLASS}
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">push_pin</span>
           </button>
 
           {canArchive && (

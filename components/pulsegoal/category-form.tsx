@@ -2,9 +2,9 @@ import { type FormEvent, useState } from 'react'
 import { CATEGORY_ICON_OPTIONS, DEFAULT_CATEGORY_COLOR, type TaskCategory } from '@/lib/pulsegoal/types'
 
 interface CategoryFormProps {
-  initial?: Pick<TaskCategory, 'name' | 'icon' | 'color' | 'pinned'>
+  initial?: Pick<TaskCategory, 'name' | 'icon' | 'color'>
   submitLabel: string
-  onSubmit: (values: { name: string; icon: string; color: string; pinned: boolean }) => void
+  onSubmit: (values: { name: string; icon: string; color: string }) => void
   onCancel: () => void
 }
 
@@ -15,13 +15,12 @@ export function CategoryForm({ initial, submitLabel, onSubmit, onCancel }: Categ
   const [name, setName] = useState(initial?.name ?? '')
   const [icon, setIcon] = useState(initial?.icon ?? CATEGORY_ICON_OPTIONS[0])
   const [color, setColor] = useState(initial?.color ?? DEFAULT_CATEGORY_COLOR)
-  const [pinned, setPinned] = useState(initial?.pinned ?? false)
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmedName = name.trim()
     if (!trimmedName) return
-    onSubmit({ name: trimmedName.toLocaleUpperCase('pt-BR'), icon, color, pinned })
+    onSubmit({ name: trimmedName.toLocaleUpperCase('pt-BR'), icon, color })
   }
 
   return (
@@ -93,20 +92,6 @@ export function CategoryForm({ initial, submitLabel, onSubmit, onCancel }: Categ
         <p className="font-body text-body-sm text-on-surface-variant">{color}</p>
       </fieldset>
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-3">
-        <input
-          type="checkbox"
-          checked={pinned}
-          onChange={(event) => setPinned(event.target.checked)}
-          className="mt-0.5 size-4 rounded border-outline bg-surface-container-high text-primary focus:ring-primary"
-        />
-        <span className="flex flex-col gap-1">
-          <span className="font-label text-label-lg text-on-surface">Fixar no topo</span>
-          <span className="font-body text-body-sm text-on-surface-variant">
-            A categoria aparece antes das outras e ganha destaque.
-          </span>
-        </span>
-      </label>
 
       <div className="flex items-center justify-end gap-gutter-sm">
         <button

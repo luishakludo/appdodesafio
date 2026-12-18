@@ -14,7 +14,7 @@ const ICON_BUTTON_CLASS =
   'inline-flex h-9 w-9 items-center justify-center rounded-md font-label text-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export function CategoryOverview() {
-  const { state, addCategory, setCategoryArchived, deleteCategory } = usePulseGoal()
+  const { state, addCategory, setCategoryArchived, setCategoryPinned, deleteCategory } = usePulseGoal()
   const { openCategory } = useUi()
   const [isCreating, setIsCreating] = useState(false)
   const [showArchived, setShowArchived] = useState(false)
@@ -85,6 +85,7 @@ export function CategoryOverview() {
                 canDelete={canDelete}
                 onOpen={() => openCategory(category.id)}
                 onArchive={() => setCategoryArchived(category.id, true)}
+                onTogglePinned={() => setCategoryPinned(category.id, !category.pinned)}
                 onDelete={() => deleteCategory(category.id)}
               />
             </li>
@@ -160,10 +161,11 @@ interface CategoryCardProps {
   canDelete: boolean
   onOpen: () => void
   onArchive: () => void
+  onTogglePinned: () => void
   onDelete: () => void
 }
 
-function CategoryCard({ category, stats, canArchive, canDelete, onOpen, onArchive, onDelete }: CategoryCardProps) {
+function CategoryCard({ category, stats, canArchive, canDelete, onOpen, onArchive, onTogglePinned, onDelete }: CategoryCardProps) {
   const color = category.color ?? DEFAULT_CATEGORY_COLOR
   const isPinned = category.pinned === true
 
@@ -202,8 +204,17 @@ function CategoryCard({ category, stats, canArchive, canDelete, onOpen, onArchiv
         </span>
       </button>
 
-      {(canArchive || canDelete) && (
-        <div className="flex w-full items-center justify-center gap-gutter-sm border-t border-outline-variant pt-1">
+      <div className="flex w-full items-center justify-center gap-gutter-sm border-t border-outline-variant pt-1">
+          <button
+            type="button"
+            onClick={onTogglePinned}
+            aria-label={isPinned ? `Desafixar categoria ${category.name}` : `Fixar categoria ${category.name}`}
+            aria-pressed={isPinned}
+            title={isPinned ? 'Desafixar categoria' : 'Fixar categoria no topo'}
+            className="surface-btn-tactile inline-flex size-9 items-center justify-center rounded-md border border-outline-variant text-on-surface-variant transition-colors duration-state-change ease-state-change hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">push_pin</span>
+          </button>
           {canArchive && (
             <button
               type="button"
@@ -220,7 +231,6 @@ function CategoryCard({ category, stats, canArchive, canDelete, onOpen, onArchiv
             <ConfirmDeleteButton label={`Excluir categoria ${category.name}`} onConfirm={onDelete} />
           )}
         </div>
-      )}
     </article>
   )
 }

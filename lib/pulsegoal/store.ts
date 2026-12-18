@@ -49,7 +49,6 @@ export interface CategoryDraft {
   name: string
   icon: string
   color: string
-  pinned: boolean
 }
 
 export interface PersonalInvestmentDraft {
@@ -320,7 +319,7 @@ export function usePulseGoal() {
           name: draft.name,
           icon: draft.icon,
           color: draft.color,
-          pinned: draft.pinned,
+          pinned: false,
         }],
       })),
     updateCategory: (categoryId: string, draft: CategoryDraft) =>
@@ -328,7 +327,7 @@ export function usePulseGoal() {
         ...current,
         categories: current.categories.map((category) =>
           category.id === categoryId
-            ? { ...category, name: draft.name, icon: draft.icon, color: draft.color, pinned: draft.pinned }
+            ? { ...category, name: draft.name, icon: draft.icon, color: draft.color }
             : category,
         ),
       })),
@@ -337,6 +336,13 @@ export function usePulseGoal() {
         ...current,
         categories: current.categories.map((category) =>
           category.id === categoryId ? { ...category, archived } : category,
+        ),
+      })),
+    setCategoryPinned: (categoryId: string, pinned: boolean) =>
+      update((current) => ({
+        ...current,
+        categories: current.categories.map((category) =>
+          category.id === categoryId ? { ...category, pinned } : category,
         ),
       })),
     deleteCategory: (categoryId: string) =>

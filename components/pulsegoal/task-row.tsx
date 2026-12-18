@@ -174,7 +174,7 @@ export function TaskRow({ task, categories, onToggle, onUpdate, onDelete, onTogg
           >
             {task.done && <span className="material-symbols-outlined text-title-md font-bold" aria-hidden="true">check</span>}
           </span>
-          <span className={`min-w-0 break-words font-body text-body-md leading-relaxed ${task.done ? 'text-on-surface-variant line-through' : 'text-on-surface'}`}>
+          <span className={`min-w-0 break-words font-title text-body-md font-bold leading-relaxed ${task.done ? 'text-on-surface-variant line-through' : 'text-on-surface'}`}>
             {task.title}
           </span>
         </button>
