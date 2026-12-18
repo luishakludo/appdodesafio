@@ -46,14 +46,16 @@ function IosInstructions({ safari }: { safari: boolean }) {
 }
 
 export function InstallAppCard() {
-  const { ready, installed, canPrompt, ios, iosSafari, install } = usePwaInstall()
+  const { ready, installed, canPrompt, ios, iosSafari, android, windows, install } = usePwaInstall()
   const [showHelp, setShowHelp] = useState(false)
   const [installing, setInstalling] = useState(false)
+  const [platform, setPlatform] = useState<'android' | 'windows'>('android')
+  const matchesPlatform = platform === 'android' ? android : windows
 
   if (!ready || installed) return null
 
   async function handleInstall() {
-    if (ios || !canPrompt) {
+    if (ios || !canPrompt || !matchesPlatform) {
       setShowHelp((value) => !value)
       return
     }
@@ -64,6 +66,8 @@ export function InstallAppCard() {
       setInstalling(false)
     }
   }
+
+  const platformName = platform === 'android' ? 'Android' : 'PC com Windows'
 
   return (
     <section aria-labelledby="install-title" className="flex flex-col gap-gutter-md">
@@ -83,37 +87,84 @@ export function InstallAppCard() {
           />
           <div className="min-w-0 flex-1">
             <h3 className="font-title text-title-md text-on-surface text-balance">
-              Tenha nosso app no seu celular
+              Escolha onde instalar
             </h3>
             <p className="font-body text-body-sm text-on-surface-variant text-pretty">
-              Acesse sua plataforma com mais praticidade, direto da tela inicial.
+              Instale no Android ou use o PulseGoal como aplicativo no seu PC Windows.
             </p>
           </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-gutter-sm" role="group" aria-label="Plataforma para instalação">
+          <button
+            type="button"
+            aria-pressed={platform === 'android'}
+            onClick={() => {
+              setPlatform('android')
+              setShowHelp(false)
+            }}
+            className={`flex h-11 items-center justify-center gap-2 rounded-md border px-3 font-title text-label-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              platform === 'android'
+                ? 'border-primary bg-primary-container text-primary'
+                : 'border-outline-variant text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">phone_android</span>
+            Android
+          </button>
+          <button
+            type="button"
+            aria-pressed={platform === 'windows'}
+            onClick={() => {
+              setPlatform('windows')
+              setShowHelp(false)
+            }}
+            className={`flex h-11 items-center justify-center gap-2 rounded-md border px-3 font-title text-label-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              platform === 'windows'
+                ? 'border-primary bg-primary-container text-primary'
+                : 'border-outline-variant text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">desktop_windows</span>
+            PC Windows
+          </button>
         </div>
 
         <button
           type="button"
           onClick={handleInstall}
           disabled={installing}
-          aria-expanded={ios || !canPrompt ? showHelp : undefined}
+          aria-expanded={ios || !canPrompt || !matchesPlatform ? showHelp : undefined}
           className="flex h-12 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 font-title text-label-lg text-on-primary transition-colors hover:bg-primary-glow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
         >
           <span className="material-symbols-outlined text-title-md" aria-hidden="true">
             download
           </span>
-          Instalar aplicativo
+          {canPrompt && matchesPlatform ? `Instalar no ${platformName}` : `Como instalar no ${platformName}`}
         </button>
 
         {showHelp &&
-          (ios ? (
+          (ios && platform === 'android' ? (
             <IosInstructions safari={iosSafari} />
           ) : (
-            <p className="rounded-md border border-outline-variant bg-surface-container-high p-gutter-md font-body text-body-sm text-on-surface-variant">
-              Abra o menu do navegador e toque em{' '}
-              <strong className="font-title text-on-surface">Instalar aplicativo</strong> ou{' '}
-              <strong className="font-title text-on-surface">Adicionar à tela inicial</strong>. Se a opção não
-              aparecer, abra esta página no Chrome (Android) ou no Safari (iPhone).
-            </p>
+            <div className="flex flex-col gap-2 rounded-md border border-outline-variant bg-surface-container-high p-gutter-md font-body text-body-sm text-on-surface-variant">
+              {platform === 'android' ? (
+                <p>
+                  No Android, abra esta página no Chrome. Toque no menu <strong className="font-title text-on-surface">⋮</strong> e escolha{' '}
+                  <strong className="font-title text-on-surface">Instalar aplicativo</strong> ou{' '}
+                  <strong className="font-title text-on-surface">Adicionar à tela inicial</strong>.
+                </p>
+              ) : (
+                <>
+                  <p>
+                    No Windows, abra esta página no Microsoft Edge ou no Google Chrome. No Edge, escolha{' '}
+                    <strong className="font-title text-on-surface">Aplicativos → Instalar este site como um aplicativo</strong>. No Chrome, use o menu e selecione{' '}
+                    <strong className="font-title text-on-surface">Instalar PulseGoal</strong>.
+                  </p>
+                  <p>Isso instala o PulseGoal como app web; não há um instalador .exe separado.</p>
+                </>
+              )}
+            </div>
           ))}
       </article>
     </section>
