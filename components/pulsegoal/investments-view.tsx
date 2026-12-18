@@ -86,7 +86,7 @@ export function InvestmentsView() {
     event.preventDefault()
     const parsedAmount = Number(amount.replace(',', '.'))
     if (!title.trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) return
-    addPersonalInvestment({ title: title.trim(), amount: parsedAmount, kind: activeKind })
+    addPersonalInvestment({ title: title.trim().toLocaleUpperCase('pt-BR'), amount: parsedAmount, kind: activeKind })
     setTitle('')
     setAmount('')
     setIsAdding(false)
@@ -217,7 +217,7 @@ export function InvestmentsView() {
               required
               maxLength={100}
               placeholder="O que você quer comprar?"
-              className={FIELD_CLASS}
+              className={`${FIELD_CLASS} uppercase`}
             />
             <label className="sr-only" htmlFor="investment-amount">Valor em reais</label>
             <input

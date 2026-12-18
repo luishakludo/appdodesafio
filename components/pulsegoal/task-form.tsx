@@ -12,7 +12,7 @@ export function TaskForm({ categoryId }: TaskFormProps) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const trimmedTitle = title.trim()
+    const trimmedTitle = title.trim().toLocaleUpperCase('pt-BR')
     if (!trimmedTitle) return
     addTask({ title: trimmedTitle, points: DEFAULT_TASK_POINTS, categoryId })
     setTitle('')
@@ -28,7 +28,7 @@ export function TaskForm({ categoryId }: TaskFormProps) {
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         placeholder="Nova tarefa"
-        className="min-h-11 min-w-0 flex-1 rounded-lg bg-transparent px-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="min-h-11 min-w-0 flex-1 rounded-lg bg-transparent px-3 font-body text-body-md text-on-surface uppercase placeholder:text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       />
       <button
         type="submit"

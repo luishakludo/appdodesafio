@@ -19,7 +19,7 @@ export function CategoryForm({ initial, submitLabel, onSubmit, onCancel }: Categ
     event.preventDefault()
     const trimmedName = name.trim()
     if (!trimmedName) return
-    onSubmit({ name: trimmedName, icon })
+    onSubmit({ name: trimmedName.toLocaleUpperCase('pt-BR'), icon })
   }
 
   return (
@@ -35,7 +35,7 @@ export function CategoryForm({ initial, submitLabel, onSubmit, onCancel }: Categ
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="Nome da categoria"
-          className={FIELD_CLASS}
+          className={`${FIELD_CLASS} uppercase`}
         />
       </label>
 
