@@ -323,7 +323,7 @@ export function usePulseGoal() {
       update((current) => {
         const normalizedTitle = title.trim().slice(0, 120)
         const date = getLocalDateKey()
-        const dailyFocusCount = current.dailyFocuses.filter((focus) => focus.date === date).length
+        const dailyFocusCount = current.dailyFocuses.filter((focus) => !focus.done).length
         if (!normalizedTitle || dailyFocusCount >= DAILY_FOCUS_LIMIT) return current
         const focus: DailyFocus = {
           id: createId('focus'),
