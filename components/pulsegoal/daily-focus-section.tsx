@@ -2,12 +2,11 @@
 
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { usePulseGoal } from '@/lib/pulsegoal/store'
-import { DAILY_FOCUS_LIMIT, getLocalDateKey } from '@/lib/pulsegoal/types'
+import { DAILY_FOCUS_LIMIT } from '@/lib/pulsegoal/types'
 
 export function DailyFocusSection() {
   const { state, addDailyFocus, toggleDailyFocus, deleteDailyFocus } = usePulseGoal()
-  const today = getLocalDateKey()
-  const focuses = state.dailyFocuses.filter((focus) => focus.date === today)
+  const focuses = state.dailyFocuses.filter((focus) => !focus.done)
   const [focusTitle, setFocusTitle] = useState('')
 
   function handleCompositionKey(event: KeyboardEvent<HTMLFormElement>) {
